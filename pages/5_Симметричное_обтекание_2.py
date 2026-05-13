@@ -179,85 +179,76 @@ if menu == "Аппроксимация полиномами степени $p = 
             """
 if menu == "Сравнение результатов":
     r"""
-    ##### Число искомых дискретных значений в зависимости от размера сетки и порядка аппроксимации  $p$
+    ##### Число искомых дискретных значений в зависимости от размера сетки и степени полинома  $p$
     """
     data = {
         "Размер сетки": [4393, 15283, 66427],
-        "Ст. свободы": [2333, 7999, 34492],
         "Макс. завихр.": [3.73, 3.91, 4.46],
         "Мин. завихр.": [-18.03, -17.75, -18.05]
     }
 
     df_p1 = pd.DataFrame({
         "Размер сетки": data["Размер сетки"],
-        "Степени свободы": data["Ст. свободы"],
         "Макс. завихренность": data["Макс. завихр."],
         "Мин. завихренность": data["Мин. завихр."]
     })
     
     data = {    
         "Размер сетки": [4393, 15283, 66427],
-        "Ст. свободы": [9058, 31280, 135410],
         "Макс. завихр.": [5.86, 7.21, 6.87],
         "Мин. завихр.": [-21.51, -21.39, -21.33]
     }
 
     df_p2 = pd.DataFrame({
         "Размер сетки": data["Размер сетки"],
-        "Степени свободы": data["Ст. свободы"],
         "Макс. завихренность": data["Макс. завихр."],
         "Мин. завихренность": data["Мин. завихр."]
     })
     
     data = { 
         "Размер сетки": [4393, 15283, 66427],
-        "Ст. свободы": [20176, 698442, 302755],
         "Макс. завихр.": [5.96, 6.33, 6.31],
         "Мин. завихр.": [-21.26, -20.52, -20.53]
     }
 
     df_p3 = pd.DataFrame({
         "Размер сетки": data["Размер сетки"],
-        "Степени свободы": data["Ст. свободы"],
         "Макс. завихренность": data["Макс. завихр."],
         "Мин. завихренность": data["Мин. завихр."]
     })
 
 
-    r"""Порядок аппроксимации $p = 1$"""
+    r"""Степень полинома $p = 1$"""
     st.dataframe(
         df_p1,
         hide_index=True,
         use_container_width=True,
         column_config={
             "Размер сетки": st.column_config.NumberColumn(width="small"),
-            "Степени свободы": st.column_config.NumberColumn(width="medium"),
             "Макс. завихренность": st.column_config.NumberColumn(format="%.2f"),
             "Мин. завихренность": st.column_config.NumberColumn(format="%.2f")
         }
     )
 
-    r"""Порядок аппроксимации $p = 2$"""
+    r"""Степень полинома $p = 2$"""
     st.dataframe(
         df_p2,
         hide_index=True,
         use_container_width=True,
         column_config={
             "Размер сетки": st.column_config.NumberColumn(width="small"),
-            "Степени свободы": st.column_config.NumberColumn(width="medium"),
             "Макс. завихренность": st.column_config.NumberColumn(format="%.2f"),
             "Мин. завихренность": st.column_config.NumberColumn(format="%.2f")
         }
     )
 
-    r"""Порядок аппроксимации $p = 3$"""
+    r"""Степень полинома $p = 3$"""
     st.dataframe(
         df_p3,
         hide_index=True,
         use_container_width=True,
         column_config={
             "Размер сетки": st.column_config.NumberColumn(width="small"),
-            "Степени свободы": st.column_config.NumberColumn(width="medium"),
             "Макс. завихренность": st.column_config.NumberColumn(format="%.2f"),
             "Мин. завихренность": st.column_config.NumberColumn(format="%.2f")
         }
