@@ -19,7 +19,7 @@ r"""
     \end{aligned}$  
 
     $\begin{aligned}
-    \omega^{k} = \frac{\Gamma}{\int_{\psi^k < 0} d{x}}
+    \omega^{k} = \frac{\Gamma}{\int_{\psi^k < 0} d\bm{x}}
     \end{aligned}$        
 
 + Рассмотреть варианты
