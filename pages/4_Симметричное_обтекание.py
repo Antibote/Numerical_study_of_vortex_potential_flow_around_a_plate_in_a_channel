@@ -454,67 +454,66 @@ if menu == "Программная реализация":
     
     with st.expander("Определение функционального пространства"):
         code = """
-            mesh = Mesh("plate.xml")
-            boundaries = MeshFunction("size_t", mesh, "plate_facet_region.xml")
-            ds = Measure("ds", subdomain_data=boundaries)
-
-            deg = 1
-            V = FunctionSpace(mesh, "CG", deg)
+            mesh = Mesh("plate.xml")  # Загружает вычислительную сетку 
+            boundaries = MeshFunction("size_t", mesh, "plate_facet_region.xml")  # Загружает маркеры границ
+            ds = Measure("ds", subdomain_data=boundaries)  # Создаёт меру для интегрирования по размеченным границам 
+            
+            deg = 1  # Задаёт степень полинома для аппроксимации (1 = линейные элементы)
+            V = FunctionSpace(mesh, "CG", deg)  # Создаёт пространство непрерывных кусочно-линейных функций
         """
         st.code(code, language="python")
         
     with st.expander("Граничные условия"):
         code = """
-        u_l = Expression("x[1]", degree=deg)
-        u_r = Expression("x[1]", degree=deg)
-        u_t = Expression("x[1]", degree=deg)
-        u_b = Expression("0.0", degree=deg)
+        u_l = Expression("x[1]", degree=deg)  # Левая граница - линейный профиль скорости
+        u_r = Expression("x[1]", degree=deg)  # Правая граница - вытекающий поток с тем же профилем скорости
+        u_t = Expression("x[1]", degree=deg)  # Верхняя граница - непроницаемая стенка с единичной скоростью
+        u_b = Expression("0.0", degree=deg)   # Нижняя граница - непроницаемая стенка с нулевой скоростью
 
-        bcs1 = [DirichletBC(V, u_l, boundaries, 2),
-                DirichletBC(V, u_r, boundaries, 3),
-                DirichletBC(V, u_t, boundaries, 4),
-                DirichletBC(V, u_b, boundaries, 5)]
+        bcs1 = [DirichletBC(V, u_l, boundaries, 2),  
+                DirichletBC(V, u_r, boundaries, 3),  
+                DirichletBC(V, u_t, boundaries, 4),  
+                DirichletBC(V, u_b, boundaries, 5)]  
 
         """
         st.code(code, language="python")
         
     with st.expander("Начальные условия"):
         code = """
-        Gamma = -2.0
-        omega_0 = '-2.0'
-        omega_k = Function(V)
-        omega_k.interpolate(Expression(omega_0, degree=deg))
-        u_k = Function(V)
+        Gamma = -2.0  # Задаёт циркуляцию
+        omega_0 = '-2.0'  # Задаёт начальное распределение завихренности в виде строки для выражения
+        omega_k = Function(V)  # Для хранения завихренности на текущей итерации 
+        omega_k.interpolate(Expression(omega_0, degree=deg))  # Заполняет omega_k значением -2.0 во всех узлах сетки
+        u_k = Function(V)  # Для хранения решения на текущей итерации
 
         """
         st.code(code, language="python")
         
     with st.expander("Итерационный процесс"):
         code = """
-        max_iter = 500
-        tolerance = 1e-12
+        max_iter = 500  # Устанавливает максимальное количество итераций
+        tolerance = 1e-12  # Задаёт критерий сходимости
 
         for k in range(max_iter):
-            print(f"== Итерация {k} ==")
-            a = dot(grad(u), grad(TestFunction(V))) * dx
-            L = omega_k * TestFunction(V) * dx
-            solve(a == L, u_k, bcs1)
+            print(f"== Итерация {k} ==") 
+            a = dot(grad(u), grad(TestFunction(V))) * dx  # Создаёт билинейную форму для уравнения Пуассона
+            L = omega_k * TestFunction(V) * dx  # Создаёт линейную форму
+            solve(a == L, u_k, bcs1)  # Решает СЛАУ с граничными условиями, результат сохраняет в u_k
 
+            indicator = conditional(lt(u_k, 0.0), 1.0, 0.0)  # Создаёт индикатор: 1 если вихревая зона, 0 если нет
+            area = assemble(indicator * dx)  # Вычисляет площадь области вихревой зоны за пластиной
 
-            indicator = conditional(lt(u_k, 0.0), 1.0, 0.0)
-            area = assemble(indicator * dx)
-
-            if near(area, 0.0):
+            if near(area, 0.0):  # Проверяет, близка ли площадь вихревой зоны к нулю 
                 print("Область ψ < 0 исчезла, остановка итераций")
         """
         st.code(code, language="python")
     with st.expander("Проверка сходимости"):
         code = """
        if k > 0:
-        change = errornorm(u_k, u_prev, 'L2')
+        change = errornorm(u_k, u_prev, 'L2')  # Вычисляет норму разности между текущим и предыдущим решениями
         print(f"Change: {change}")
-        if change < tolerance:
-            print("Достигнута сходимость")
+        if change < tolerance:  # Проверяет, меньше ли изменение заданного допуска
+            print("Достигнута сходимость")  
             break
         """
         st.code(code, language="python")
