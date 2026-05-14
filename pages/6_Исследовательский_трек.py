@@ -19,7 +19,7 @@ def load_gif(gif_path):
                 unsafe_allow_html=True,
             )
     except FileNotFoundError:
-        st.error(f"Файл {gif_path} не найден!")
+        st.error(f"Файл {gif_path} не найден")
     except Exception as e:
         st.error(f"Ошибка загрузки GIF: {str(e)}")
 
